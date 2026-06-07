@@ -5,7 +5,9 @@ import {
   CELL_W,
   COLS,
   ENEMY_BULLET_SPEED,
-  ENEMY_ICONS,
+  PLAYER_HEIGHT,
+  PLAYER_HITBOX_HALF_HEIGHT,
+  PLAYER_HITBOX_HALF_WIDTH,
   ENEMY_DESCEND_STEP,
   GAME_HEIGHT,
   GAME_WIDTH,
@@ -16,12 +18,14 @@ import {
   MAX_PLAYER_BULLETS,
   PLAYER_BULLET_SPEED,
   PLAYER_SPEED,
+  PLAYER_WIDTH,
   ROWS,
   TOTAL_WAVES,
   WAVE_BASE_SPEED,
   WAVE_FIRE_INTERVAL,
 } from '@/game/config';
 import { playGameSound } from '@/game/audio';
+import type { EnemyPokemon } from '@/game/pokemonApi';
 
 interface GameData {
   wave: number;
@@ -34,6 +38,7 @@ export class GameScene extends Phaser.Scene {
   private enemies: Phaser.GameObjects.Image[] = [];
   private playerBullets: Phaser.GameObjects.Image[] = [];
   private enemyBullets: Phaser.GameObjects.Image[] = [];
+  private enemyRoster: EnemyPokemon[] = [];
 
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys;
   private aKey!: Phaser.Input.Keyboard.Key;
@@ -79,6 +84,16 @@ export class GameScene extends Phaser.Scene {
   }
 
   create() {
+    this.enemyRoster = (this.registry.get('enemyRoster') as EnemyPokemon[] | undefined) ?? [];
+    if (!this.enemyRoster.length) {
+      console.error('Pokemon roster missing in GameScene. Reloading Boot scene.');
+      this.scene.start('Boot', {
+        nextScene: 'Game',
+        gameData: { wave: this.wave, score: this.score, lives: this.lives },
+      });
+      return;
+    }
+
     // Background
     this.add.rectangle(GAME_WIDTH / 2, GAME_HEIGHT / 2, GAME_WIDTH, GAME_HEIGHT, 0x05070f);
     this.addStars();
@@ -103,7 +118,9 @@ export class GameScene extends Phaser.Scene {
     }).setOrigin(1, 0);
 
     // Player
-    this.player = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT - 40, 'player').setDepth(2);
+    this.player = this.add.image(GAME_WIDTH / 2, GAME_HEIGHT - 42, 'player')
+      .setDisplaySize(PLAYER_WIDTH, PLAYER_HEIGHT)
+      .setDepth(2);
 
     // Enemies
     this.spawnEnemyGrid();
@@ -138,16 +155,15 @@ export class GameScene extends Phaser.Scene {
     this.gridStartX = (GAME_WIDTH - gridW) / 2 + CELL_W / 2;
     const startY = GRID_START_Y + CELL_H / 2;
 
-    const shuffled = Phaser.Math.RND.shuffle([...ENEMY_ICONS]);
-    const icons = shuffled.slice(0, COLS * ROWS);
+    const icons = Phaser.Math.RND.shuffle([...this.enemyRoster]).slice(0, COLS * ROWS);
 
     for (let row = 0; row < ROWS; row++) {
       for (let col = 0; col < COLS; col++) {
-        const { name, points } = icons[row * COLS + col];
+        const { name, points, textureKey } = icons[row * COLS + col];
         const x = this.gridStartX + col * CELL_W;
         const y = startY + row * CELL_H;
 
-        const enemy = this.add.image(x, y, name)
+        const enemy = this.add.image(x, y, textureKey)
           .setDisplaySize(ICON_SIZE + 10, ICON_SIZE + 10)
           .setDepth(1)
           .setData({ col, row, iconName: name, points });
@@ -200,7 +216,7 @@ export class GameScene extends Phaser.Scene {
   private movePlayer(dt: number) {
     const left = this.cursors.left!.isDown || this.aKey.isDown;
     const right = this.cursors.right!.isDown || this.dKey.isDown;
-    const hw = 22;
+    const hw = PLAYER_WIDTH / 2;
     if (left)  this.player.x = Math.max(hw + GRID_MARGIN_X, this.player.x - PLAYER_SPEED * dt);
     if (right) this.player.x = Math.min(GAME_WIDTH - hw - GRID_MARGIN_X, this.player.x + PLAYER_SPEED * dt);
   }
@@ -357,8 +373,8 @@ export class GameScene extends Phaser.Scene {
     for (const bullet of this.enemyBullets) {
       if (!bullet.active) continue;
       if (
-        bullet.x + 2 > px - 20 && bullet.x - 2 < px + 20 &&
-        bullet.y + 6 > py - 24 && bullet.y - 6 < py + 24
+        bullet.x + 2 > px - PLAYER_HITBOX_HALF_WIDTH && bullet.x - 2 < px + PLAYER_HITBOX_HALF_WIDTH &&
+        bullet.y + 6 > py - PLAYER_HITBOX_HALF_HEIGHT && bullet.y - 6 < py + PLAYER_HITBOX_HALF_HEIGHT
       ) {
         bullet.destroy();
         this.playerHit();
@@ -368,7 +384,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private checkEnemyReachBottom() {
-    const dangerY = this.player.y - 36;
+    const dangerY = this.player.y - PLAYER_HITBOX_HALF_HEIGHT - 8;
     for (const enemy of this.enemies) {
       if (enemy.active && enemy.y + CELL_H / 2 >= dangerY) {
         this.endGame(false);

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { createGame } from '@/game/FabricInvaders';
+import { createGame } from '@/game/PokemonHunter';
 
 export function GameCanvas() {
   const containerRef = useRef<HTMLDivElement>(null);

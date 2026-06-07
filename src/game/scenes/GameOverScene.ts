@@ -35,7 +35,7 @@ export class GameOverScene extends Phaser.Scene {
     this.add.image(GAME_WIDTH / 2, 62, 'logo').setDisplaySize(160, 40).setAlpha(0.75);
 
     // Main message
-    const mainText = this.victory ? '🎉  VICTORY!' : 'GAME  OVER';
+    const mainText = this.victory ? 'HUNT COMPLETE' : 'POKEMON ESCAPED';
     const mainColor = this.victory ? '#00ff88' : '#ff4444';
     playGameSound(this.victory ? 'victory' : 'gameOver');
     this.add.text(GAME_WIDTH / 2, 158, mainText, {
@@ -47,8 +47,8 @@ export class GameOverScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     const subMsg = this.victory
-      ? 'Data estate defended!'
-      : `Reached wave ${this.wave} of ${TOTAL_WAVES}`;
+      ? 'The hunter pushed the good Pokemon back.'
+      : `The Pokemon survived until wave ${this.wave} of ${TOTAL_WAVES}`;
     this.add.text(GAME_WIDTH / 2, 222, subMsg, {
       fontFamily: 'Arial, sans-serif',
       fontSize: '18px',
@@ -84,10 +84,13 @@ export class GameOverScene extends Phaser.Scene {
     }).setOrigin(0.5);
 
     this.input.keyboard!.once('keydown-ENTER', () => {
-      this.scene.start('Game', { wave: 1, score: 0, lives: PLAYER_LIVES });
+      this.scene.start('Boot', {
+        nextScene: 'Game',
+        gameData: { wave: 1, score: 0, lives: PLAYER_LIVES },
+      });
     });
     this.input.keyboard!.once('keydown-ESC', () => {
-      this.scene.start('Menu');
+      this.scene.start('Boot', { nextScene: 'Menu' });
     });
   }
 

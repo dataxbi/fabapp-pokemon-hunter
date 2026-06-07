@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 
-import { COLS, ENEMY_ICONS, GAME_HEIGHT, GAME_WIDTH, ICON_SIZE, PLAYER_LIVES, ROWS, TOTAL_WAVES } from '@/game/config';
+import { COLS, GAME_HEIGHT, GAME_WIDTH, ICON_SIZE, PLAYER_LIVES, ROWS, TOTAL_WAVES } from '@/game/config';
 import { unlockGameAudio } from '@/game/audio';
+import type { EnemyPokemon } from '@/game/pokemonApi';
 
 export class MenuScene extends Phaser.Scene {
   constructor() {
@@ -20,7 +21,7 @@ export class MenuScene extends Phaser.Scene {
     this.add.image(GAME_WIDTH / 2, 62, 'logo').setDisplaySize(190, 48).setAlpha(0.9);
 
     // Title
-    this.add.text(GAME_WIDTH / 2, 148, 'FABRIC INVADERS', {
+    this.add.text(GAME_WIDTH / 2, 148, 'POKEMON HUNTER', {
       fontFamily: '"Arial Black", Arial, sans-serif',
       fontSize: '44px',
       color: '#00ccff',
@@ -28,10 +29,15 @@ export class MenuScene extends Phaser.Scene {
       strokeThickness: 6,
     }).setOrigin(0.5);
 
-    this.add.text(GAME_WIDTH / 2, 200, 'Defend your data estate!', {
+    this.add.text(GAME_WIDTH / 2, 204, [
+      'A rogue hunter is chasing the good Pokemon.',
+      'Each match loads a fresh wild roster from PokeAPI.',
+    ], {
       fontFamily: 'Arial, sans-serif',
-      fontSize: '16px',
+      fontSize: '15px',
       color: '#7799bb',
+      align: 'center',
+      lineSpacing: 5,
     }).setOrigin(0.5);
 
     // Animated demo enemies
@@ -81,13 +87,20 @@ export class MenuScene extends Phaser.Scene {
   }
 
   private showDemoEnemies() {
-    const icons = ENEMY_ICONS.slice(0, 6);
+    const roster = this.registry.get('enemyRoster') as EnemyPokemon[] | undefined;
+    if (!roster?.length) {
+      console.error('Pokemon roster missing in MenuScene. Reloading Boot scene.');
+      this.scene.start('Boot', { nextScene: 'Menu' });
+      return;
+    }
+
+    const icons = roster.slice(0, 6);
     const spacing = 105;
     const startX = (GAME_WIDTH - spacing * (icons.length - 1)) / 2;
 
     icons.forEach((icon, i) => {
       const x = startX + i * spacing;
-      const img = this.add.image(x, 310, icon.name).setDisplaySize(ICON_SIZE, ICON_SIZE);
+      const img = this.add.image(x, 310, icon.textureKey).setDisplaySize(ICON_SIZE, ICON_SIZE);
       this.tweens.add({
         targets: img,
         y: 318,

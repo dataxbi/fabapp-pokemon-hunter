@@ -1,5 +1,5 @@
-id: fabapp-pokemon-invaders
-name: Pokémon Invaders
+id: fabapp-pokemon-hunter
+name: Pokémon Hunter
 version: 1.0.0
 services:
   auth:

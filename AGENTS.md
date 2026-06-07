@@ -12,14 +12,14 @@ Use `discover_packages` or `rayfin docs discover <topic>` when installed docs do
 
 ---
 
-## Game feature: Fabric Invaders
+## Game feature: Pokemon Hunter
 
 The game specification is in [`docs/SPEC.md`](docs/SPEC.md). Read it before working on any game code.
 
 Key constraints:
 - **Do NOT touch Rayfin files**: `rayfin/`, `src/hooks/AuthContext.tsx`, `src/services/`, `src/components/AuthPage.tsx`, `src/main.tsx`, `App.tsx`, `manifest.json`, `.env.local`, `.mcp.json`.
 - Game code lives in `src/game/` and `src/components/GameCanvas.tsx`.
-- Icons are rendered at runtime from `resources/microsoft-fabric-architecture-icons.excalidrawlib` — no external image assets.
+- Enemy sprites are loaded from PokeAPI at runtime; the hunter player art comes from `src/assets/images/pokemon_hunter_j.png`.
 
 ## Commit conventions
 
