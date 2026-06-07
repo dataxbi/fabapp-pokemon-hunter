@@ -1,5 +1,5 @@
-id: fabapp-fabric-invaders
-name: Fabric Invaders
+id: fabapp-pokemon-invaders
+name: Pokémon Invaders
 version: 1.0.0
 services:
   auth:
@@ -10,7 +10,6 @@ services:
       enabled: true
     allowedRedirectUris:
       - http://localhost:5173
-      - https://legal-cave-896468f762-westeurope.webapp.fabricapps.net
   data:
     enabled: false
     dialect: mssql
